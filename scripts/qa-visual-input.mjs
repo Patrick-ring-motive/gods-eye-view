@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /** Browser acceptance for application shortcuts and generated parameter controls. */
 import fs from 'node:fs';
 import puppeteer from 'puppeteer';
@@ -7,9 +8,9 @@ const browser = await puppeteer.launch({
   headless: true,
   args: [
     '--no-sandbox',
-    ...(process.platform === 'darwin'
-      ? ['--use-angle=metal', '--enable-gpu']
-      : ['--use-gl=angle', '--use-angle=swiftshader']),
+    ...(process.platform === 'darwin' ?
+      ['--use-angle=metal', '--enable-gpu'] :
+      ['--use-gl=angle', '--use-angle=swiftshader']),
   ],
 });
 const page = await browser.newPage();
@@ -21,13 +22,19 @@ const check = (name, passed) => {
   if (!passed) failures += 1;
 };
 try {
-  await page.setViewport({ width: 1440, height: 900 });
+  await page.setViewport({
+    width: 1440,
+    height: 900
+  });
   const url = new URL(process.env.QA_BASE_URL || 'http://127.0.0.1:4173');
   url.searchParams.set('welcome', '0');
-  await page.goto(url.href, { waitUntil: 'domcontentloaded' });
+  await page.goto(url.href, {
+    waitUntil: 'domcontentloaded'
+  });
   await page.waitForFunction(
-    () => window.__godsEyeView?.styleManager?._applicationShortcuts,
-    { timeout: 60_000 },
+    () => window.__godsEyeView?.styleManager?._applicationShortcuts, {
+      timeout: 60_000
+    },
   );
   await page.waitForFunction(
     () => {
@@ -36,8 +43,9 @@ try {
         cover?.classList.contains('hidden') &&
         Number(getComputedStyle(cover).opacity) === 0
       );
+    }, {
+      timeout: 60_000
     },
-    { timeout: 60_000 },
   );
   await page.evaluate(() => {
     const manager = window.__godsEyeView.styleManager;
@@ -89,8 +97,8 @@ try {
   check(
     'native range input changes the shader and formatted readout',
     changed.value > initial.before &&
-      changed.uniform === changed.value &&
-      Number(changed.readout) === changed.value,
+    changed.uniform === changed.value &&
+    Number(changed.readout) === changed.value,
   );
   await page.keyboard.press('3');
   check(
@@ -106,7 +114,9 @@ try {
       const before = manager.stages.retro.uniforms[window.__qaParameter.name];
       manager.setStyle('thermal');
       window.__qaOldSlider.value = '0';
-      window.__qaOldSlider.dispatchEvent(new Event('input', { bubbles: true }));
+      window.__qaOldSlider.dispatchEvent(new Event('input', {
+        bubbles: true
+      }));
       return (
         manager.stages.retro.uniforms[window.__qaParameter.name] === before
       );
@@ -122,7 +132,7 @@ try {
       return (
         cleared &&
         Number(manager._sliderContainer.querySelector('input').value) ===
-          manager.stages.retro.uniforms[window.__qaParameter.name]
+        manager.stages.retro.uniforms[window.__qaParameter.name]
       );
     }),
   );
@@ -135,8 +145,8 @@ try {
     'HUD select keeps its native typing and selection',
     await page.evaluate(
       (visible) =>
-        document.activeElement?.id === 'hud-layout-select' &&
-        window.__godsEyeView.styleManager.hud.visible === visible,
+      document.activeElement?.id === 'hud-layout-select' &&
+      window.__godsEyeView.styleManager.hud.visible === visible,
       hudBefore,
     ),
   );
@@ -144,7 +154,9 @@ try {
     const manager = window.__godsEyeView.styleManager;
     manager._setBloomEnabled(true);
     manager._bloomSlider.value = '80';
-    manager._bloomSlider.dispatchEvent(new Event('input', { bubbles: true }));
+    manager._bloomSlider.dispatchEvent(new Event('input', {
+      bubbles: true
+    }));
     manager._bloomSlider.focus();
     return {
       value: Number(manager._bloomSlider.value),
@@ -183,21 +195,33 @@ try {
       return manager.bloomEnabled !== before;
     }),
   );
-  fs.mkdirSync('qa-shots/visual-input', { recursive: true });
-  await page.screenshot({ path: 'qa-shots/visual-input/desktop.png' });
-  await page.setViewport({ width: 620, height: 900 });
+  fs.mkdirSync('qa-shots/visual-input', {
+    recursive: true
+  });
+  await page.screenshot({
+    path: 'qa-shots/visual-input/desktop.png'
+  });
+  await page.setViewport({
+    width: 620,
+    height: 900
+  });
   await page.waitForFunction(
     () =>
-      document.getElementById('left-panel-stack')?.dataset.layoutMode ===
-      'mobile',
+    document.getElementById('left-panel-stack')?.dataset.layoutMode ===
+    'mobile',
   );
   await page.evaluate(() => {
     const slider =
       window.__godsEyeView.styleManager._sliderContainer.querySelector('input');
     slider.focus();
-    slider.scrollIntoView({ block: 'center', behavior: 'instant' });
+    slider.scrollIntoView({
+      block: 'center',
+      behavior: 'instant'
+    });
   });
-  await page.screenshot({ path: 'qa-shots/visual-input/narrow.png' });
+  await page.screenshot({
+    path: 'qa-shots/visual-input/narrow.png'
+  });
   await page.evaluate(() => {
     const manager = window.__godsEyeView.styleManager;
     window.__qaCurrentSlider = manager._sliderContainer.querySelector('input');
@@ -219,7 +243,9 @@ try {
       const before = manager.stages.retro.uniforms[window.__qaParameter.name];
       window.__qaCurrentSlider.value = '0';
       window.__qaCurrentSlider.dispatchEvent(
-        new Event('input', { bubbles: true }),
+        new Event('input', {
+          bubbles: true
+        }),
       );
       return (
         manager._sliderContainer.children.length === 0 &&
@@ -236,7 +262,9 @@ try {
       const contrast = manager._bloomStage.uniforms.contrast;
       manager._bloomBtn.click();
       manager._bloomSlider.value = '15';
-      manager._bloomSlider.dispatchEvent(new Event('input', { bubbles: true }));
+      manager._bloomSlider.dispatchEvent(new Event('input', {
+        bubbles: true
+      }));
       return (
         manager.bloomEnabled === before &&
         manager._bloomStage.uniforms.contrast === contrast
