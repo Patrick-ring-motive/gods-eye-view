@@ -372,8 +372,7 @@ test('nearest-aircraft voice action serializes layer enable, arrival, refresh, a
         },
       ];
     },
-    findByQuery: (query) => (query === 'airborne-far' ?
-      {
+    findByQuery: (query) => (query === 'airborne-far' ? {
         icao24: 'airborne-far',
         callsign: 'AIR1',
         latitude: 30.30,
@@ -466,8 +465,7 @@ test('nearest-aircraft voice action refreshes an already-enabled viewport layer 
       altitudeM: 1800,
       onGround: false
     }, ],
-    findByQuery: (query) => (query === 'fresh-austin' ?
-      {
+    findByQuery: (query) => (query === 'fresh-austin' ? {
         icao24: 'fresh-austin',
         callsign: 'DUPLICATE',
         latitude: 30.28,
@@ -887,28 +885,26 @@ test('tracked aircraft yields to strongest-fire and vessel voice flights before 
       viewer,
       styleManager
     } = createVoiceNavigationHarness();
-    const module = kind === 'fire' ?
-      {
-        getStrongestFire: () => ({
-          id: 'fire-1',
-          label: 'Strongest fire',
-          latitude: 37.77,
-          longitude: -122.42,
-          frp: 900,
-        }),
-      } :
-      {
-        findByQuery: () => ({
-          mmsi: '123456789',
-          name: 'Test vessel',
-          latitude: 29.75,
-          longitude: -95.35
-        }),
-        selectById(id) {
-          order.push(`select:${id}`);
-          return true;
-        },
-      };
+    const module = kind === 'fire' ? {
+      getStrongestFire: () => ({
+        id: 'fire-1',
+        label: 'Strongest fire',
+        latitude: 37.77,
+        longitude: -122.42,
+        frp: 900,
+      }),
+    } : {
+      findByQuery: () => ({
+        mmsi: '123456789',
+        name: 'Test vessel',
+        latitude: 29.75,
+        longitude: -95.35
+      }),
+      selectById(id) {
+        order.push(`select:${id}`);
+        return true;
+      },
+    };
     const layerId = kind === 'fire' ? 'local-firms' : 'ais-live-vessels';
     const dataManager = {
       layers: new Map([
@@ -4305,22 +4301,20 @@ function contextClaimProbe({
         active: mode !== null
       };
     },
-    controlCockpit: async () => (cockpitSucceeds ?
-      {
-        ok: true,
-        action: 'control_cockpit',
-        state: {
-          active: true
-        }
-      } :
-      {
-        ok: false,
-        action: 'control_cockpit',
-        error: 'entry failed',
-        state: {
-          active: false
-        }
-      }),
+    controlCockpit: async () => (cockpitSucceeds ? {
+      ok: true,
+      action: 'control_cockpit',
+      state: {
+        active: true
+      }
+    } : {
+      ok: false,
+      action: 'control_cockpit',
+      error: 'entry failed',
+      state: {
+        active: false
+      }
+    }),
     getCockpitState: () => ({
       active: false
     }),
@@ -4867,8 +4861,7 @@ async function withAwareness(harness, run) {
   flightsLayer.getNearby = () => harness.flights.slice();
   militaryLayer.getNearby = () => harness.military.slice();
   Cesium.Cartographic.fromCartesian = (value) => (
-    value?.__subject ?
-    {
+    value?.__subject ? {
       latitude: Cesium.Math.toRadians(29.9),
       longitude: Cesium.Math.toRadians(-97.9),
       height: 9000
@@ -5350,25 +5343,23 @@ test('voice Radio: the keyless path applies no country filter the keyed path wou
     calls,
     dataManager
   } = radioSelectionHarness();
-  installKeyedFetch(t, async (url) => (String(url).startsWith('https://maps.googleapis.com/') ?
-    {
-      ok: true,
-      json: async () => ({
-        status: 'ZERO_RESULTS',
-        results: []
-      })
-    } :
-    {
-      ok: true,
-      json: async () => ({
-        features: [photonFeature({
-          name: 'Kraków',
-          lat: 50.0614,
-          lon: 19.9366,
-          country: 'Polska'
-        })],
-      }),
-    }));
+  installKeyedFetch(t, async (url) => (String(url).startsWith('https://maps.googleapis.com/') ? {
+    ok: true,
+    json: async () => ({
+      status: 'ZERO_RESULTS',
+      results: []
+    })
+  } : {
+    ok: true,
+    json: async () => ({
+      features: [photonFeature({
+        name: 'Kraków',
+        lat: 50.0614,
+        lon: 19.9366,
+        country: 'Polska'
+      })],
+    }),
+  }));
 
   const result = await controlRadio({}, dataManager, {
     action: 'select',
