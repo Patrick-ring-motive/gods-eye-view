@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bindDisplayControls } from './displayControls.js';
+import {
+  bindDisplayControls
+} from './displayControls.js';
 
 function element(value = '') {
   const el = new EventTarget();
@@ -14,13 +16,18 @@ test('controls read current values without preventing native input behavior', ()
   const hudLayout = element('tactical');
   const calls = [];
   const control = bindDisplayControls({
-    elements: { bloomSlider, hudLayout },
+    elements: {
+      bloomSlider,
+      hudLayout
+    },
     actions: {
       setBloomIntensity: (value) => calls.push(value),
       setHudLayout: (value) => calls.push(value),
     },
   });
-  const event = new Event('input', { cancelable: true });
+  const event = new Event('input', {
+    cancelable: true
+  });
   bloomSlider.dispatchEvent(event);
   bloomSlider.value = '37';
   bloomSlider.dispatchEvent(new Event('input'));
@@ -36,14 +43,22 @@ test('destroyed and replaced controls cannot issue stale actions', () => {
   let oldCalls = 0;
   let newCalls = 0;
   const first = bindDisplayControls({
-    elements: { bloomButton },
-    actions: { toggleBloom: () => oldCalls++ },
+    elements: {
+      bloomButton
+    },
+    actions: {
+      toggleBloom: () => oldCalls++
+    },
   });
   bloomButton.dispatchEvent(new Event('click'));
   first.destroy();
   const second = bindDisplayControls({
-    elements: { bloomButton },
-    actions: { toggleBloom: () => newCalls++ },
+    elements: {
+      bloomButton
+    },
+    actions: {
+      toggleBloom: () => newCalls++
+    },
   });
   first.destroy();
   bloomButton.dispatchEvent(new Event('click'));
@@ -87,12 +102,20 @@ test('optional controls are absent safely and subscriptions stay instance-owned'
   const a = element();
   const b = element();
   const one = bindDisplayControls({
-    elements: { fadeSliders: [null, a] },
-    actions: { setFade: () => calls.push('a') },
+    elements: {
+      fadeSliders: [null, a]
+    },
+    actions: {
+      setFade: () => calls.push('a')
+    },
   });
   const two = bindDisplayControls({
-    elements: { fadeSliders: [b] },
-    actions: { setFade: () => calls.push('b') },
+    elements: {
+      fadeSliders: [b]
+    },
+    actions: {
+      setFade: () => calls.push('b')
+    },
   });
   one.destroy();
   a.dispatchEvent(new Event('input'));
