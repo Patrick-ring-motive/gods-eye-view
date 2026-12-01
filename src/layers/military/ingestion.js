@@ -279,8 +279,7 @@ export function createIngestion({
             // Round 6: lifted occlusion-test point for at/below-ellipsoid
             // renders (mirror of flights.js).
             cullPosition: renderAltitudeM < 10 ?
-              Cesium.Cartesian3.fromDegrees(lon, lat, 12) :
-              null,
+              Cesium.Cartesian3.fromDegrees(lon, lat, 12) : null,
             // Raw poll-fix coords (pre-dead-reckon) — the stale-grounded
             // re-floor sweep keys floors off these (mirror of flights.js).
             rawLat: lat,
@@ -465,11 +464,9 @@ export function createIngestion({
               flightState._trackedModel,
             ].filter(Boolean),
             viewerLat: viewerCarto ?
-              Cesium.Math.toDegrees(viewerCarto.latitude) :
-              undefined,
+              Cesium.Math.toDegrees(viewerCarto.latitude) : undefined,
             viewerLon: viewerCarto ?
-              Cesium.Math.toDegrees(viewerCarto.longitude) :
-              undefined,
+              Cesium.Math.toDegrees(viewerCarto.longitude) : undefined,
           });
         }
 
