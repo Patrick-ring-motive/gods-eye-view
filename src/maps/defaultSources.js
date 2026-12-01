@@ -30,8 +30,7 @@ export function createDefaultMapSources({
   const terrain = {
     id: hasIon ? 'world' : 'keyless',
     create: hasIon ?
-      (request) => createWorldTerrain(ionToken, request) :
-      createKeylessTerrain,
+      (request) => createWorldTerrain(ionToken, request) : createKeylessTerrain,
   };
   return {
     defaultId: googleTileset ? 'photoreal' : 'esri-imagery',
@@ -45,8 +44,7 @@ export function createDefaultMapSources({
         descriptor,
         available: !descriptor.requiresIon || hasIon,
         unavailableReason: descriptor.requiresIon ?
-          keySetupRequirement('cesium-ion') :
-          null,
+          keySetupRequirement('cesium-ion') : null,
       };
       if (descriptor.kind === 'photoreal')
         return {
@@ -65,20 +63,18 @@ export function createDefaultMapSources({
         ...common,
         imagery,
         terrain,
-        ...(descriptor.id === 'esri-imagery' ?
-          {
-            credit: ESRI_ATTRIBUTION_HTML,
-            constructionFallback: {
-              id: 'osm',
-              message: 'Esri Satellite is unavailable; using OSM',
-            },
-            tileFailureFallback: {
-              id: 'osm',
-              threshold: 2,
-              message: 'Esri Satellite tile requests failed; using OSM',
-            },
-          } :
-          {}),
+        ...(descriptor.id === 'esri-imagery' ? {
+          credit: ESRI_ATTRIBUTION_HTML,
+          constructionFallback: {
+            id: 'osm',
+            message: 'Esri Satellite is unavailable; using OSM',
+          },
+          tileFailureFallback: {
+            id: 'osm',
+            threshold: 2,
+            message: 'Esri Satellite tile requests failed; using OSM',
+          },
+        } : {}),
       };
     }),
   };
