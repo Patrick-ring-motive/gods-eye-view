@@ -70,8 +70,7 @@ export function adsbdbProxy() {
     return {
       typeCode: a.icao_type || null, // ICAO designator, e.g. "B738" — feeds classifyAircraft
       typeName: a.manufacturer && a.type ?
-        `${a.manufacturer} ${a.type}` :
-        a.type || null,
+        `${a.manufacturer} ${a.type}` : a.type || null,
       registration: a.registration || null,
     };
   }
