@@ -480,7 +480,8 @@ class RoutingSession {
       try {
         parsed = JSON.parse(msg.item.arguments || '{}');
       } catch {
-        /* keep {} */ }
+        /* keep {} */
+      }
       this.pending.calls.push({
         name: msg.item.name,
         args: parsed
@@ -576,7 +577,8 @@ class RoutingSession {
     try {
       this.ws?.close();
     } catch {
-      /* noop */ }
+      /* noop */
+    }
   }
 }
 
