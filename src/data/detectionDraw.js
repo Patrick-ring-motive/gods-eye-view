@@ -67,7 +67,10 @@ export function composeLabel(obj) {
     .map((s) => (s == null ? '' : String(s).trim()))
     .filter((s) => s.length > 0);
   const secondary = parts.join(' · ').slice(0, MAX_SECONDARY);
-  return { primary, secondary };
+  return {
+    primary,
+    secondary
+  };
 }
 
 /**
@@ -167,7 +170,14 @@ export function measureLabelCard(primary, secondary, charWidth) {
   const lastBase = hasSec ? subBase : idBase;
   const h = lastBase + DESC + padY;
   const textX = accentW + accentGap;
-  return { w, h, idBase, subBase, textX, hasSec };
+  return {
+    w,
+    h,
+    idBase,
+    subBase,
+    textX,
+    hasSec
+  };
 }
 
 /**
@@ -198,7 +208,14 @@ export function measureTrackLabel(primary, micro, charWidth) {
   const h = baseline + DESC + padY;
   const primaryX = tickW + tickGap;
   const microX = primaryX + wPrimary + microGap;
-  return { w, h, baseline, primaryX, microX, hasMicro };
+  return {
+    w,
+    h,
+    baseline,
+    primaryX,
+    microX,
+    hasMicro
+  };
 }
 
 /**
@@ -211,11 +228,11 @@ export function measureTrackLabel(primary, micro, charWidth) {
  */
 export function rectIntersectsAny(rect, obstacles, padding = 0) {
   if (!rect || !Array.isArray(obstacles)) return false;
-  return obstacles.some((obstacle) => obstacle
-    && rect.x < obstacle.x + obstacle.w + padding
-    && rect.x + rect.w + padding > obstacle.x
-    && rect.y < obstacle.y + obstacle.h + padding
-    && rect.y + rect.h + padding > obstacle.y);
+  return obstacles.some((obstacle) => obstacle &&
+    rect.x < obstacle.x + obstacle.w + padding &&
+    rect.x + rect.w + padding > obstacle.x &&
+    rect.y < obstacle.y + obstacle.h + padding &&
+    rect.y + rect.h + padding > obstacle.y);
 }
 
 /**
