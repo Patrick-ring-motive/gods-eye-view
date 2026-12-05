@@ -16,8 +16,7 @@ export function createTesting({
   /** Test seam for exercising real layer lifecycle paths without a DOM host. */
 
   function _setCctvOverlayHostForTest(host = null) {
-    layerState._cctvOverlayHost = host ?
-      {
+    layerState._cctvOverlayHost = host ? {
         ...layerState.DEFAULT_CCTV_OVERLAY_HOST,
         ...host
       } :
