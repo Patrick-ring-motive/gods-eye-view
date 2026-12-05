@@ -67,23 +67,22 @@ export function createPolicyHelpers({
       launch?.orbit?.name ||
       (typeof launch?.orbit === 'string' ? launch.orbit : null);
     const orbitAllowed = launchStatusAllowsOrbit(launch?.status);
-    const suppliedTrajectoryPoints = Array.isArray(launch?.trajectory)
-      ? launch.trajectory.filter(
-          (point) =>
-            Number.isFinite(Number(point?.latitude)) &&
-            Number.isFinite(Number(point?.longitude)),
-        ).length
-      : 0;
+    const suppliedTrajectoryPoints = Array.isArray(launch?.trajectory) ?
+      launch.trajectory.filter(
+        (point) =>
+        Number.isFinite(Number(point?.latitude)) &&
+        Number.isFinite(Number(point?.longitude)),
+      ).length :
+      0;
     return {
-      orbit: orbitName
-        ? `${orbitAllowed ? '' : 'PLANNED · '}${orbitName}`
-        : null,
-      ascent:
-        suppliedTrajectoryPoints > 1
-          ? 'SUPPLIED TRAJECTORY POINTS'
-          : replayAvailable
-            ? 'RECONSTRUCTED ESTIMATE'
-            : 'UNAVAILABLE',
+      orbit: orbitName ?
+        `${orbitAllowed ? '' : 'PLANNED · '}${orbitName}` :
+        null,
+      ascent: suppliedTrajectoryPoints > 1 ?
+        'SUPPLIED TRAJECTORY POINTS' :
+        replayAvailable ?
+        'RECONSTRUCTED ESTIMATE' :
+        'UNAVAILABLE',
       replayAvailable: Boolean(replayAvailable),
     };
   }
@@ -151,18 +150,18 @@ export function createPolicyHelpers({
     score += present(launch.mission) ? 2 : 0;
     score += present(launch.missionName) ? 1 : 0;
     score += present(launch.orbit?.name || launch.orbit) ? 2 : 0;
-    score += Array.isArray(launch.payloads)
-      ? Math.min(launch.payloads.length, 5) * 2
-      : 0;
-    score += Array.isArray(launch.recoveryStages)
-      ? Math.min(launch.recoveryStages.length, 4) * 2
-      : 0;
-    score += Array.isArray(launch.trajectory)
-      ? Math.min(launch.trajectory.length, 12)
-      : 0;
-    score += Array.isArray(launch.timeline)
-      ? Math.min(launch.timeline.length, 6)
-      : 0;
+    score += Array.isArray(launch.payloads) ?
+      Math.min(launch.payloads.length, 5) * 2 :
+      0;
+    score += Array.isArray(launch.recoveryStages) ?
+      Math.min(launch.recoveryStages.length, 4) * 2 :
+      0;
+    score += Array.isArray(launch.trajectory) ?
+      Math.min(launch.trajectory.length, 12) :
+      0;
+    score += Array.isArray(launch.timeline) ?
+      Math.min(launch.timeline.length, 6) :
+      0;
     return score;
   }
 
@@ -175,7 +174,10 @@ export function createPolicyHelpers({
 
   function missionRosterEntries(launches) {
     return (launches || [])
-      .map((launch, index) => ({ launch, index }))
+      .map((launch, index) => ({
+        launch,
+        index
+      }))
       .sort((a, b) => {
         const completeness =
           missionDataCompleteness(b.launch) - missionDataCompleteness(a.launch);
@@ -228,8 +230,7 @@ export function createPolicyHelpers({
     );
     const position = Cesium.Cartesian3.fromDegrees(launch.lon, launch.lat);
     layerState._viewer.camera.flyToBoundingSphere(
-      new Cesium.BoundingSphere(position, 0),
-      {
+      new Cesium.BoundingSphere(position, 0), {
         offset: new Cesium.HeadingPitchRange(
           0,
           -Cesium.Math.PI_OVER_TWO,
