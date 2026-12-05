@@ -1,5 +1,10 @@
-import { CCTV_AMBIENT_CARD_MAX } from '../../data/cctvLod.js';
-import { ACTIVE_FRAME_REFRESH_MS, IDLE_FRAME_REFRESH_MS } from './policy.js';
+import {
+  CCTV_AMBIENT_CARD_MAX
+} from '../../data/cctvLod.js';
+import {
+  ACTIVE_FRAME_REFRESH_MS,
+  IDLE_FRAME_REFRESH_MS
+} from './policy.js';
 
 export function createPresentation({
   state: layerState,
@@ -17,9 +22,9 @@ export function createPresentation({
   function buildSummaryText() {
     const active = parts.selection.getActiveRecord();
     if (!active) {
-      return layerState._records.length
-        ? `${layerState._records.length} CAMERAS STANDING BY · NO CAMERA SELECTED · CLICK A CAMERA TO ACTIVATE`
-        : 'No cameras available in catalog.';
+      return layerState._records.length ?
+        `${layerState._records.length} CAMERAS STANDING BY · NO CAMERA SELECTED · CLICK A CAMERA TO ACTIVATE` :
+        'No cameras available in catalog.';
     }
 
     const area = parts.model.sectorAreaKm2(
@@ -33,20 +38,20 @@ export function createPresentation({
     const calBadge = parts.calibration.deriveCalBadge(active.camera);
 
     return [
-      `${active.camera.city.toUpperCase()} CCTV`,
-      `${active.camera.name.toUpperCase()}`,
-      `HDG ${Math.round(active.camera.headingDeg)}°`,
-      `FOV ${Math.round(active.camera.fovDeg)}°`,
-      `COVERAGE ${area.toFixed(2)}km²`,
-      overlapCount > 0 ? `OVERLAP ${overlapCount} cams` : 'ISOLATED VIEW',
-      `PROJ ${layerState._showProjection ? 'MONITOR' : 'OFF'}`,
-      layerState._coverageMode === 'viewshed' ? 'VIEWSHED' : null,
-      `CAL ${calBadge.replace('-', ' ').toUpperCase()}`,
-      health?.sourceKind
-        ? `SRC ${String(health.sourceKind).toUpperCase()}`
-        : `SRC ${String(active.camera.feedType || 'image').toUpperCase()}`,
-      `${viewBand.toUpperCase()} CONTEXT`,
-    ]
+        `${active.camera.city.toUpperCase()} CCTV`,
+        `${active.camera.name.toUpperCase()}`,
+        `HDG ${Math.round(active.camera.headingDeg)}°`,
+        `FOV ${Math.round(active.camera.fovDeg)}°`,
+        `COVERAGE ${area.toFixed(2)}km²`,
+        overlapCount > 0 ? `OVERLAP ${overlapCount} cams` : 'ISOLATED VIEW',
+        `PROJ ${layerState._showProjection ? 'MONITOR' : 'OFF'}`,
+        layerState._coverageMode === 'viewshed' ? 'VIEWSHED' : null,
+        `CAL ${calBadge.replace('-', ' ').toUpperCase()}`,
+        health?.sourceKind ?
+        `SRC ${String(health.sourceKind).toUpperCase()}` :
+        `SRC ${String(active.camera.feedType || 'image').toUpperCase()}`,
+        `${viewBand.toUpperCase()} CONTEXT`,
+      ]
       .filter(Boolean)
       .join(' · ');
   }
@@ -65,9 +70,9 @@ export function createPresentation({
     const camera = record.camera;
     const health = layerState._healthById.get(camera.id) || null;
     const isActive = camera.id === resolvedActiveId;
-    const refreshMs = isActive
-      ? ACTIVE_FRAME_REFRESH_MS
-      : IDLE_FRAME_REFRESH_MS;
+    const refreshMs = isActive ?
+      ACTIVE_FRAME_REFRESH_MS :
+      IDLE_FRAME_REFRESH_MS;
     return {
       id: camera.id,
       name: camera.name,
@@ -83,8 +88,7 @@ export function createPresentation({
       mountHeightM: camera.mountHeightM,
       active: isActive,
       feedType: camera.feedType,
-      sourceKind:
-        health?.sourceKind ||
+      sourceKind: health?.sourceKind ||
         camera.sourceKind ||
         (camera.feedConfigured ? 'configured' : 'seed'),
       sourceStatus: health?.status || 'unknown',
@@ -107,17 +111,25 @@ export function createPresentation({
       // separately from the currently applied frustum ground. Google-3D may
       // legitimately refine the latter to the rendered mesh, so callers must
       // not infer the prior by subtracting mount height from live geometry.
-      groundPriorM: Number.isFinite(record.groundPrior?.ellipsoid)
-        ? record.groundPrior.ellipsoid
-        : null,
-      intrinsics: camera.intrinsics ? { ...camera.intrinsics } : null,
-      extrinsics: camera.extrinsics ? { ...camera.extrinsics } : null,
-      anchor: camera.anchor ? { ...camera.anchor } : null,
+      groundPriorM: Number.isFinite(record.groundPrior?.ellipsoid) ?
+        record.groundPrior.ellipsoid :
+        null,
+      intrinsics: camera.intrinsics ? {
+        ...camera.intrinsics
+      } : null,
+      extrinsics: camera.extrinsics ? {
+        ...camera.extrinsics
+      } : null,
+      anchor: camera.anchor ? {
+        ...camera.anchor
+      } : null,
       // Panel-only trust signal (design §3b, amended by LOCKED §9.2/§9.3): no
       // in-world rendering reads this, no score-based quality math backs it.
       calBadge: parts.calibration.deriveCalBadge(camera),
       poseSource: camera.poseSource || null,
-      basePose: camera.basePose ? { ...camera.basePose } : null,
+      basePose: camera.basePose ? {
+        ...camera.basePose
+      } : null,
       frameUrl: parts.frames.frameUrlFor(camera, refreshMs),
       mediaUrl: parts.frames.mediaUrlFor(camera),
     };
