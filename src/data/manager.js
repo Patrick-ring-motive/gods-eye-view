@@ -388,8 +388,7 @@ export class DataLayerManager {
         const onAbort = () => finish(false);
         const unsubscribe = this.subscribe((change) => {
           if (
-            change?.layerId === layerId &&
-            ['refresh', 'refresh-failed', 'refresh-cancelled'].includes(change.type)
+            change?.layerId === layerId && ['refresh', 'refresh-failed', 'refresh-cancelled'].includes(change.type)
           ) {
             finish(true);
           }
@@ -600,8 +599,7 @@ export class DataLayerManager {
       } : {}),
       phase,
       cancellationReason: resourceAbort ?
-        'resource-abort' :
-        (hasSuccessor || signal?.reason === SUPERSEDED_VISIBILITY_INTENT ?
+        'resource-abort' : (hasSuccessor || signal?.reason === SUPERSEDED_VISIBILITY_INTENT ?
           'superseded' :
           'caller-abort'),
       ...(hasSuccessor ? {
@@ -744,8 +742,7 @@ export class DataLayerManager {
           ...requestedChange,
           type: compensated ? 'visibility-cancelled' : 'visibility-failed',
           ...(compensated ?
-            this._visibilityCancellationMetadata(entry, intentEpoch, signal, phase, resourceAbort) :
-            {}),
+            this._visibilityCancellationMetadata(entry, intentEpoch, signal, phase, resourceAbort) : {}),
           ...(compensated ? {} : {
             phase: 'cancel-disable-compensation',
             error: compensationError,
@@ -838,8 +835,7 @@ export class DataLayerManager {
           ...requestedChange,
           type: cleanupConfirmed ? 'visibility-cancelled' : 'visibility-failed',
           ...(cleanupConfirmed ?
-            this._visibilityCancellationMetadata(entry, intentEpoch, signal, phase, resourceAbort) :
-            {}),
+            this._visibilityCancellationMetadata(entry, intentEpoch, signal, phase, resourceAbort) : {}),
           ...(cleanupConfirmed ? {} : {
             phase: 'cancel-enable-cleanup'
           }),
