@@ -227,20 +227,16 @@ export function buildCapabilitySummary(credentials) {
   });
   return {
     map: route === 'google-direct' ?
-      'Google Photorealistic 3D Tiles (direct)' :
-      route === 'google-ion' ?
-      'Google Photorealistic 3D Tiles through Cesium ion; Bing and world-terrain stacks available' :
-      'Esri World Imagery (keyless satellite basemap) with keyless terrain',
+      'Google Photorealistic 3D Tiles (direct)' : route === 'google-ion' ?
+      'Google Photorealistic 3D Tiles through Cesium ion; Bing and world-terrain stacks available' : 'Esri World Imagery (keyless satellite basemap) with keyless terrain',
     flights: configured('OPENSKY_CLIENT_ID') && configured('OPENSKY_CLIENT_SECRET') ?
-      'OpenSky OAuth credentials present (runtime mode and validity not verified)' :
-      'OpenSky OAuth credentials not configured',
+      'OpenSky OAuth credentials present (runtime mode and validity not verified)' : 'OpenSky OAuth credentials not configured',
     voice: configured('OPENAI_API_KEY') ? 'available' : 'off until an OpenAI key is added',
     vessels: configured('AISSTREAM_API_KEY') ? 'live AISStream feed' : 'off until an AISStream key is added',
     fires: configured('FIRMS_MAP_KEY') ? 'live NASA FIRMS feed' : 'off until a FIRMS key is added',
     traffic: configured('TOMTOM_API_KEY') ? 'live TomTom flow' : 'built-in traffic simulation',
     missions: configured('LL2_API_TOKEN') ?
-      'Launch Library 2 token allowance' :
-      'Launch Library 2 public access',
+      'Launch Library 2 token allowance' : 'Launch Library 2 public access',
   };
 }
 
@@ -268,15 +264,13 @@ export function inspectSetup({
       version: process.versions.node,
       ...node
     },
-    npm: npmResult.status === 0 ?
-      {
-        available: true,
-        version: String(npmResult.stdout || '').trim()
-      } :
-      {
-        available: false,
-        version: null
-      },
+    npm: npmResult.status === 0 ? {
+      available: true,
+      version: String(npmResult.stdout || '').trim()
+    } : {
+      available: false,
+      version: null
+    },
     dependenciesInstalled,
     credentials,
     capabilities: buildCapabilitySummary(credentials),
