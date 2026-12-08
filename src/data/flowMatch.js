@@ -97,7 +97,11 @@ function pointSegDist2(px, py, ax, ay, bx, by) {
 export function matchFlowToRoads(roads, flowSegments) {
   const roadCount = Array.isArray(roads) ? roads.length : 0;
   const matches = new Array(roadCount).fill(null);
-  const empty = { matches, matchedCount: 0, candidateCount: 0 };
+  const empty = {
+    matches,
+    matchedCount: 0,
+    candidateCount: 0
+  };
   if (roadCount === 0 || !Array.isArray(flowSegments) || flowSegments.length === 0) {
     return empty;
   }
@@ -222,10 +226,17 @@ export function matchFlowToRoads(roads, flowSegments) {
 
     if (hadCandidate) candidateCount++;
     if (matchedLevels.length >= Math.max(MIN_MATCHED_SAMPLES, ROAD_SAMPLES / 2)) {
-      matches[r] = { level: median(matchedLevels), closure: matchedClosure };
+      matches[r] = {
+        level: median(matchedLevels),
+        closure: matchedClosure
+      };
       matchedCount++;
     }
   }
 
-  return { matches, matchedCount, candidateCount };
+  return {
+    matches,
+    matchedCount,
+    candidateCount
+  };
 }
