@@ -154,14 +154,11 @@ export function createEnrichment({
       (typeof window !== 'undefined' && window.__GEV_ENRICH_AMBIENT_QA) || null;
     return {
       ceil: Number.isFinite(o?.ceil) && o.ceil > 0 ?
-        o.ceil :
-        ENRICH_AMBIENT_BUDGET_CEIL,
+        o.ceil : ENRICH_AMBIENT_BUDGET_CEIL,
       refillTokens: Number.isFinite(o?.refillTokens) && o.refillTokens > 0 ?
-        o.refillTokens :
-        ENRICH_AMBIENT_REFILL_TOKENS,
+        o.refillTokens : ENRICH_AMBIENT_REFILL_TOKENS,
       windowMs: Number.isFinite(o?.windowMs) && o.windowMs > 0 ?
-        o.windowMs :
-        ENRICH_AMBIENT_REFILL_WINDOW_MS,
+        o.windowMs : ENRICH_AMBIENT_REFILL_WINDOW_MS,
     };
   }
 
