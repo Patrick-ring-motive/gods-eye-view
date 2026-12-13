@@ -76,13 +76,10 @@ export function createPolicyHelpers({
       0;
     return {
       orbit: orbitName ?
-        `${orbitAllowed ? '' : 'PLANNED · '}${orbitName}` :
-        null,
+        `${orbitAllowed ? '' : 'PLANNED · '}${orbitName}` : null,
       ascent: suppliedTrajectoryPoints > 1 ?
-        'SUPPLIED TRAJECTORY POINTS' :
-        replayAvailable ?
-        'RECONSTRUCTED ESTIMATE' :
-        'UNAVAILABLE',
+        'SUPPLIED TRAJECTORY POINTS' : replayAvailable ?
+        'RECONSTRUCTED ESTIMATE' : 'UNAVAILABLE',
       replayAvailable: Boolean(replayAvailable),
     };
   }
