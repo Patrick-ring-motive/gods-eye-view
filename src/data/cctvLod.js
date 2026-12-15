@@ -310,8 +310,7 @@ export function selectCctvLod(
       .map((candidate) => ({
         id: candidate.id,
         distanceKm: Number.isFinite(candidate.distanceKm) ?
-          Math.max(0, candidate.distanceKm) :
-          Infinity,
+          Math.max(0, candidate.distanceKm) : Infinity,
         rankKm: incumbentRankKm(
           candidate.distanceKm,
           incumbents.has(candidate.id),
