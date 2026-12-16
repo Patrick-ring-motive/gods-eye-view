@@ -534,7 +534,8 @@ export async function resolveGroundFloorCells(points) {
   try {
     await resolveEllipsoidalGround([...cells.values()]);
   } catch {
-    /* best-effort — unresolved cells simply don't clamp */ }
+    /* best-effort — unresolved cells simply don't clamp */
+  }
 }
 
 /** @type {boolean} Single-flight guard for the warm batch. */
@@ -552,7 +553,8 @@ function _resolveFloorCells(cells) {
   _floorBatchInFlight = true;
   resolveEllipsoidalGround([...cells.values()])
     .catch(() => {
-      /* best-effort — unclamped this tick, floor lands later */ })
+      /* best-effort — unclamped this tick, floor lands later */
+    })
     .finally(() => {
       _floorBatchInFlight = false;
       if (_pendingFloorCells.size) {
