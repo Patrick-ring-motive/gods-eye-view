@@ -4,8 +4,10 @@ import {
 } from '../contextModePolicy.js';
 
 export async function _selectContextMode(
-  mode,
-  { notificationToken = null, signal = null } = {},
+  mode, {
+    notificationToken = null,
+    signal = null
+  } = {},
 ) {
   if (this.destroyed || !this._dataManager) return false;
   if (this._clearSelectedLayersPromise) return false;
@@ -19,12 +21,17 @@ export async function _selectContextMode(
   this._syncContextModeButtons();
   try {
     if (mode !== 'flights' && this.cockpitView?.active) {
-      this.cockpitView.exit({ restoreTracking: false });
+      this.cockpitView.exit({
+        restoreTracking: false
+      });
     }
     if (!mode) {
       this._contextMode = null;
       this._syncContextModeButtons();
-      await this._restoreContextSession({ notificationToken, signal });
+      await this._restoreContextSession({
+        notificationToken,
+        signal
+      });
       return isCurrent();
     }
     // A cross-mode switch dismantles the prior mode BEFORE the new one is
@@ -37,7 +44,10 @@ export async function _selectContextMode(
     );
     if (crossModeSwitch) {
       this._contextMode = null;
-      await this._restoreContextSession({ notificationToken, signal });
+      await this._restoreContextSession({
+        notificationToken,
+        signal
+      });
       if (!isCurrent()) return false;
       if (signal?.aborted) return false;
     }
@@ -59,7 +69,9 @@ export async function _selectContextMode(
       this._contextMode = null;
       this._syncContextModeButtons();
       try {
-        await this._restoreContextSession({ notificationToken });
+        await this._restoreContextSession({
+          notificationToken
+        });
       } catch (restoreError) {
         transitionError = mergeContextTransitionErrors(
           transitionError,
@@ -93,8 +105,12 @@ export async function _selectContextMode(
     try {
       activationIntent = this._dataManager._setEnabledWithIntent(
         entryLayerId,
-        true,
-        { notificationToken, ...(signal ? { signal } : {}) },
+        true, {
+          notificationToken,
+          ...(signal ? {
+            signal
+          } : {})
+        },
       );
       this._contextModeEntryIntent = {
         generation,
@@ -114,9 +130,9 @@ export async function _selectContextMode(
     let replacementIntent =
       mode === 'space-missions' &&
       this._contextModeReplacementIntent?.generation === generation &&
-      this._contextModeReplacementIntent.layerId === entryLayerId
-        ? this._contextModeReplacementIntent
-        : null;
+      this._contextModeReplacementIntent.layerId === entryLayerId ?
+      this._contextModeReplacementIntent :
+      null;
     while (replacementIntent) {
       const outcome = await this._dataManager._waitForVisibilityIntent?.(
         entryLayerId,
@@ -139,17 +155,17 @@ export async function _selectContextMode(
         outcome?.cancellationReason === 'superseded' &&
         outcome.successorEnabled === true &&
         Number.isInteger(outcome.successorIntentEpoch) &&
-        outcome.successorIntentEpoch > replacementIntent.intentEpoch
-          ? outcome.successorIntentEpoch
-          : null;
+        outcome.successorIntentEpoch > replacementIntent.intentEpoch ?
+        outcome.successorIntentEpoch :
+        null;
       replacementIntent =
-        successorEpoch === null
-          ? null
-          : {
-              generation,
-              layerId: entryLayerId,
-              intentEpoch: successorEpoch,
-            };
+        successorEpoch === null ?
+        null :
+        {
+          generation,
+          layerId: entryLayerId,
+          intentEpoch: successorEpoch,
+        };
     }
     if (
       activationError ||
@@ -157,16 +173,15 @@ export async function _selectContextMode(
       !this._dataManager.isEnabled(entryLayerId)
     ) {
       const cancelledAndSettled =
-        terminalIntentOutcome?.succeeded === false &&
-        ['caller-abort', 'resource-abort', 'superseded'].includes(
+        terminalIntentOutcome?.succeeded === false && ['caller-abort', 'resource-abort', 'superseded'].includes(
           terminalIntentOutcome.cancellationReason,
         );
       let transitionError = null;
       if (!cancelledAndSettled) {
         transitionError =
-          activationError instanceof Error
-            ? activationError
-            : new Error(`Context activation failed for: ${entryLayerId}`);
+          activationError instanceof Error ?
+          activationError :
+          new Error(`Context activation failed for: ${entryLayerId}`);
         transitionError.failedLayerIds = [
           ...new Set([...(transitionError.failedLayerIds || []), entryLayerId]),
         ];
@@ -221,10 +236,14 @@ export async function _deactivateContextForLayerChange({
   this._contextModeEntryIntent = null;
   this._contextModeReplacementIntent = null;
   if (this.cockpitView?.active)
-    this.cockpitView.exit({ restoreTracking: false });
+    this.cockpitView.exit({
+      restoreTracking: false
+    });
   this._syncContextModeButtons();
   try {
-    await this._restoreContextSession({ notificationToken });
+    await this._restoreContextSession({
+      notificationToken
+    });
   } finally {
     this._contextModeChanging = false;
     this._syncContextModeButtons();
@@ -232,8 +251,10 @@ export async function _deactivateContextForLayerChange({
 }
 
 export async function _clearLayersOutsideContextMode(
-  mode = null,
-  { notificationToken = null, signal = null } = {},
+  mode = null, {
+    notificationToken = null,
+    signal = null
+  } = {},
 ) {
   const allowed = contextAllowedLayerIds(mode);
   const pending = [];
@@ -248,20 +269,28 @@ export async function _clearLayersOutsideContextMode(
         layerId,
         transition: this._dataManager.setEnabled(layerId, false, {
           notificationToken,
-          ...(signal ? { signal } : {}),
+          ...(signal ? {
+            signal
+          } : {}),
         }),
       });
     }
   }
   const results = await Promise.all(
-    pending.map(({ transition }) => transition),
+    pending.map(({
+      transition
+    }) => transition),
   );
   const failed = pending
     .filter(
-      ({ layerId }, index) =>
-        results[index] === false || this._dataManager.isEnabled(layerId),
+      ({
+        layerId
+      }, index) =>
+      results[index] === false || this._dataManager.isEnabled(layerId),
     )
-    .map(({ layerId }) => layerId);
+    .map(({
+      layerId
+    }) => layerId);
   if (failed.length > 0) {
     const error = new Error(
       `Context isolation failed for: ${failed.join(', ')}`,
