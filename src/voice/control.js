@@ -1,5 +1,7 @@
 /** Build the voice control independently of its connection backend. */
-export function createVoiceControl({ reset = false } = {}) {
+export function createVoiceControl({
+  reset = false
+} = {}) {
   let root = document.getElementById('gev-voice-control');
   if (root && reset) {
     root.remove();
@@ -24,23 +26,33 @@ export function createVoiceControl({ reset = false } = {}) {
         <span class="gev-mic-label">ON/OFF</span>
       </button>
       <div class="gev-voice-visualizer" aria-hidden="true">
-        ${Array.from({ length: 15 }, (_, index) => `<span style="--bar:${index}"></span>`).join('')}
-      </div>
-      <div class="gev-voice-readout">
-        <div id="gev-voice-detail">VOICE STANDBY</div>
-      </div>
-      <div id="gev-voice-help" class="gev-voice-help-tray" role="tooltip">
-        <span class="gev-voice-help-kicker">VOICE CONTROL</span>
-        <span class="gev-voice-help-detail">Hold Space to speak · tap Space to activate focused controls</span>
-      </div>
-      <div class="gev-voice-error-tray" role="alert" aria-live="assertive">
-        <div class="gev-voice-error-header">
-          <span>VOICE SYSTEM ERROR</span>
-          <button class="gev-voice-error-dismiss" type="button">DISMISS</button>
-        </div>
-        <div id="gev-voice-error-detail"></div>
-        <div class="gev-voice-error-hint">Check microphone permission and network access, then try again.</div>
-      </div>
+        ${Array.from({ length: 15 }, (_, index) => ` < span style = "--bar:${index}" > < /span>`).join('')} <
+      /div> <
+      div class = "gev-voice-readout" >
+      <
+      div id = "gev-voice-detail" > VOICE STANDBY < /div> <
+      /div> <
+      div id = "gev-voice-help"
+    class = "gev-voice-help-tray"
+    role = "tooltip" >
+      <
+      span class = "gev-voice-help-kicker" > VOICE CONTROL < /span> <
+      span class = "gev-voice-help-detail" > Hold Space to speak· tap Space to activate focused controls < /span> <
+      /div> <
+      div class = "gev-voice-error-tray"
+    role = "alert"
+    aria - live = "assertive" >
+      <
+      div class = "gev-voice-error-header" >
+      <
+      span > VOICE SYSTEM ERROR < /span> <
+      button class = "gev-voice-error-dismiss"
+    type = "button" > DISMISS < /button> <
+      /div> <
+      div id = "gev-voice-error-detail" > < /div> <
+      div class = "gev-voice-error-hint" > Check microphone permission and network access, then
+    try again. < /div> <
+      /div>
     `;
     const commandDock = document.getElementById('command-dock');
     if (commandDock) {
