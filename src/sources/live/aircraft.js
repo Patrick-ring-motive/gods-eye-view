@@ -54,8 +54,7 @@ export function normalizeReadsbAircraft(row, snapshotTimeMs) {
     originCountry: null,
     positionTimeMs: snapshotTimeMs == null ? null : snapshotTimeMs - (seenPos ?? 0) * 1000,
     contactTimeMs: snapshotTimeMs == null || seen == null ?
-      null :
-      snapshotTimeMs - seen * 1000,
+      null : snapshotTimeMs - seen * 1000,
     baroAltitudeM: baroFt == null ? null : baroFt * 0.3048,
     ellipsoidAltitudeM: geoFt == null ? null : geoFt * 0.3048,
     onGround: cleanText(row.alt_baro).toLowerCase() === 'ground',
@@ -92,10 +91,8 @@ export function openSkySnapshot(
     ageMs,
     stale: stale || (ageMs != null && ageMs > 120000),
     freshness: observedAtMs == null ?
-      'unknown' :
-      stale || ageMs > 120000 ?
-      'stale' :
-      'current',
+      'unknown' : stale || ageMs > 120000 ?
+      'stale' : 'current',
   };
 }
 
@@ -154,8 +151,7 @@ export function normalizeAircraftTrack(
       baroAltitudeM: altitude == null ? null : altitude * (readsb ? 0.3048 : 1),
       ellipsoidAltitudeM: null,
       onGround: readsb ?
-        cleanText(row[3]).toLowerCase() === 'ground' :
-        row[5] === true,
+        cleanText(row[3]).toLowerCase() === 'ground' : row[5] === true,
     }, ];
   });
 }
