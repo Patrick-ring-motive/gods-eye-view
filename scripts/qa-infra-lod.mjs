@@ -133,7 +133,8 @@ try {
             origin: 'user'
           });
         } catch {
-          /* measured via counts */ }
+          /* measured via counts */
+        }
       }
     }
   });
@@ -151,7 +152,8 @@ try {
             origin: 'user'
           });
         } catch {
-          /* reported below */ }
+          /* reported below */
+        }
       }
       const deadline = performance.now() + 60_000;
       const stat = (id) => gev.dataManager.layers.get(id)?.module?.getStats?.() || {};
