@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Regression proof for the view-target prewarm crash.
  *
@@ -20,7 +21,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import {
+  fileURLToPath
+} from 'node:url';
 import puppeteer from 'puppeteer';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,7 +31,9 @@ const shotsDir = path.join(repoRoot, 'qa-shots', 'prewarm');
 const appUrl = process.env.QA_BASE_URL || 'http://localhost:4173';
 const label = process.env.QA_LABEL || 'after';
 const headful = process.argv.includes('--headful');
-fs.mkdirSync(shotsDir, { recursive: true });
+fs.mkdirSync(shotsDir, {
+  recursive: true
+});
 
 const chromeCandidates = [
   process.env.PUPPETEER_EXECUTABLE_PATH,
@@ -38,12 +43,14 @@ const chromeCandidates = [
 const executablePath = chromeCandidates.find((candidate) => fs.existsSync(candidate));
 const browser = await puppeteer.launch({
   headless: headful ? false : 'new',
-  ...(executablePath ? { executablePath } : {}),
+  ...(executablePath ? {
+    executablePath
+  } : {}),
   // Metal is a macOS-only ANGLE backend; anywhere else it fails WebGL init.
   args: [
-    ...(process.platform === 'darwin'
-      ? ['--use-angle=metal', '--enable-gpu']
-      : ['--use-gl=angle', '--use-angle=swiftshader']),
+    ...(process.platform === 'darwin' ?
+      ['--use-angle=metal', '--enable-gpu'] :
+      ['--use-gl=angle', '--use-angle=swiftshader']),
     '--no-sandbox',
   ],
 });
@@ -80,39 +87,80 @@ const check = (name, passed, detail) => {
 };
 
 /** High, straight-down, and horizon-grazing views all miss the rendered mesh. */
-const FLIGHT_LEGS = [
-  { name: 'austin-high', lon: -97.7431, lat: 30.2672, height: 900_000, pitch: -90 },
-  { name: 'ocean-horizon', lon: -140.0, lat: 5.0, height: 2_500_000, pitch: -12 },
-  { name: 'polar-limb', lon: 10.0, lat: 82.0, height: 6_000_000, pitch: -20 },
-  { name: 'globe-out', lon: -30.0, lat: 12.0, height: 14_000_000, pitch: -90 },
+const FLIGHT_LEGS = [{
+    name: 'austin-high',
+    lon: -97.7431,
+    lat: 30.2672,
+    height: 900_000,
+    pitch: -90
+  },
+  {
+    name: 'ocean-horizon',
+    lon: -140.0,
+    lat: 5.0,
+    height: 2_500_000,
+    pitch: -12
+  },
+  {
+    name: 'polar-limb',
+    lon: 10.0,
+    lat: 82.0,
+    height: 6_000_000,
+    pitch: -20
+  },
+  {
+    name: 'globe-out',
+    lon: -30.0,
+    lat: 12.0,
+    height: 14_000_000,
+    pitch: -90
+  },
 ];
 
 let rejections = [];
 try {
-  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
-  await page.goto(appUrl, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-  await page.waitForFunction(() => window.__godsEyeView?.viewer, { timeout: 90_000 });
+  await page.setViewport({
+    width: 1440,
+    height: 900,
+    deviceScaleFactor: 1
+  });
+  await page.goto(appUrl, {
+    waitUntil: 'domcontentloaded',
+    timeout: 90_000
+  });
+  await page.waitForFunction(() => window.__godsEyeView?.viewer, {
+    timeout: 90_000
+  });
   await page.waitForFunction(
-    () => document.getElementById('loading-screen')?.classList.contains('hidden'),
-    { timeout: 90_000 },
+    () => document.getElementById('loading-screen')?.classList.contains('hidden'), {
+      timeout: 90_000
+    },
   );
   // Boot noise (tile / network warm-up) is not what this harness is about.
   await new Promise((resolve) => setTimeout(resolve, 4_000));
   pageErrors.length = 0;
   consoleErrors.length = 0;
-  await page.evaluate(() => { window.__qaPrewarmRejections.length = 0; });
+  await page.evaluate(() => {
+    window.__qaPrewarmRejections.length = 0;
+  });
 
   const legReports = [];
   for (const leg of FLIGHT_LEGS) {
     const report = await page.evaluate(async (spec) => {
-      const { viewer } = window.__godsEyeView;
+      const {
+        viewer
+      } = window.__godsEyeView;
       // No window.Cesium global (qa-cctv-v2 / qa-height-datum precedent) —
       // borrow Cartesian3's statics off a live camera-position instance.
       const Cartesian3 = viewer.camera.position.constructor;
       await new Promise((resolve) => {
         viewer.camera.flyTo({
           destination: Cartesian3.fromDegrees(spec.lon, spec.lat, spec.height),
-          orientation: { heading: 0, pitch: (spec.pitch * Math.PI) / 180, roll: 0 },
+          orientation: {
+            heading: 0,
+            pitch: (spec.pitch * Math.PI) / 180,
+            roll: 0
+          },
           duration: 1.2,
           complete: resolve,
           cancel: resolve,
@@ -132,17 +180,28 @@ try {
       let picked;
       try {
         const raw = scene.pickPosition(center);
-        picked = raw ? { x: raw.x, y: raw.y, z: raw.z } : null;
+        picked = raw ? {
+          x: raw.x,
+          y: raw.y,
+          z: raw.z
+        } : null;
       } catch (error) {
-        picked = { threw: String(error?.message || error) };
+        picked = {
+          threw: String(error?.message || error)
+        };
       }
-      return { leg: spec.name, picked };
+      return {
+        leg: spec.name,
+        picked
+      };
     }, leg);
     legReports.push(report);
     console.log(`  · ${report.leg}: center pick = ${JSON.stringify(report.picked)}`);
   }
 
-  await page.screenshot({ path: path.join(shotsDir, `${label}-final-view.png`) });
+  await page.screenshot({
+    path: path.join(shotsDir, `${label}-final-view.png`)
+  });
 
   // ── Phase 2: the degenerate depth pick, injected ──────────────────────────
   // A depth pick over empty sky can hand back a Cartesian that is not a place.
@@ -152,18 +211,36 @@ try {
   // Everything downstream — the moveEnd prewarm inside requestIdleCallback and
   // the HUD summary interval — is the real shipped code.
   const injection = await page.evaluate(async () => {
-    const { viewer, styleManager } = window.__godsEyeView;
+    const {
+      viewer,
+      styleManager
+    } = window.__godsEyeView;
     const Cartesian3 = viewer.camera.position.constructor;
     const shapes = [
       // Throws inside Cesium's normalize.
-      { name: 'nan', value: new Cartesian3(Number.NaN, Number.NaN, Number.NaN) },
-      { name: 'origin', value: new Cartesian3(0, 0, 0) },
-      { name: 'infinite', value: new Cartesian3(Number.POSITIVE_INFINITY, 0, 0) },
+      {
+        name: 'nan',
+        value: new Cartesian3(Number.NaN, Number.NaN, Number.NaN)
+      },
+      {
+        name: 'origin',
+        value: new Cartesian3(0, 0, 0)
+      },
+      {
+        name: 'infinite',
+        value: new Cartesian3(Number.POSITIVE_INFINITY, 0, 0)
+      },
       // Converts SILENTLY to a point 6,378 km underground — the quiet failure a
       // bare non-zero check lets through, which then reverse-geocodes 0°, 0°.
-      { name: 'core-interior', value: new Cartesian3(500, 0, 0) },
+      {
+        name: 'core-interior',
+        value: new Cartesian3(500, 0, 0)
+      },
       // Finite, but large enough to overflow the geodetic iteration into NaN.
-      { name: 'absurd-magnitude', value: new Cartesian3(1e155, 0, 0) },
+      {
+        name: 'absurd-magnitude',
+        value: new Cartesian3(1e155, 0, 0)
+      },
     ];
     const scene = viewer.scene;
     const originalPick = Object.getOwnPropertyDescriptor(scene, 'pickPosition');
@@ -171,7 +248,10 @@ try {
     // The counter proves the prewarm re-picked under injection, so a clean
     // result cannot be clean merely because nothing ran.
     let pickCalls = 0;
-    scene.pickPosition = () => { pickCalls += 1; return current; };
+    scene.pickPosition = () => {
+      pickCalls += 1;
+      return current;
+    };
 
     const hudErrors = [];
     const nudge = (step) => {
@@ -182,7 +262,11 @@ try {
           carto.latitude,
           carto.height,
         ),
-        orientation: { heading: viewer.camera.heading, pitch: viewer.camera.pitch, roll: 0 },
+        orientation: {
+          heading: viewer.camera.heading,
+          pitch: viewer.camera.pitch,
+          roll: 0
+        },
       });
       viewer.camera.moveEnd.raiseEvent();
     };
@@ -215,7 +299,11 @@ try {
       if (originalPick) Object.defineProperty(scene, 'pickPosition', originalPick);
       else delete scene.pickPosition;
     }
-    return { hudErrors, shapes: shapes.length, pickCalls };
+    return {
+      hudErrors,
+      shapes: shapes.length,
+      pickCalls
+    };
   });
   console.log(`  · injected ${injection.shapes} degenerate pick shapes; ${injection.pickCalls} pick(s) served; HUD context threw ${injection.hudErrors.length}×`);
   await new Promise((resolve) => setTimeout(resolve, 1_500));
@@ -304,16 +392,16 @@ try {
   check(
     'no uncaught page errors across the flight and the degenerate picks',
     pageErrors.length === 0,
-    pageErrors.length
-      ? `${pageErrors.length}: ${pageErrors.slice(0, 3).join(' | ').slice(0, 400)}`
-      : 'clean',
+    pageErrors.length ?
+    `${pageErrors.length}: ${pageErrors.slice(0, 3).join(' | ').slice(0, 400)}` :
+    'clean',
   );
   check(
     'no unhandled promise rejections across the flight and the degenerate picks',
     rejections.length === 0,
-    rejections.length
-      ? `${rejections.length}: ${rejections.slice(0, 3).join(' | ').slice(0, 400)}`
-      : 'clean',
+    rejections.length ?
+    `${rejections.length}: ${rejections.slice(0, 3).join(' | ').slice(0, 400)}` :
+    'clean',
   );
   check(
     'no "normalized result is not a number" DeveloperError on the flight',
@@ -323,9 +411,9 @@ try {
   check(
     'no console errors on the flight',
     consoleErrors.length === 0,
-    consoleErrors.length
-      ? `${consoleErrors.length}: ${consoleErrors.slice(0, 3).join(' | ').slice(0, 400)}`
-      : 'clean',
+    consoleErrors.length ?
+    `${consoleErrors.length}: ${consoleErrors.slice(0, 3).join(' | ').slice(0, 400)}` :
+    'clean',
   );
 
   fs.writeFileSync(
