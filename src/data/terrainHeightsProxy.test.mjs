@@ -192,8 +192,7 @@ test('a null-height row counts as absent, not a refresh failure, and is re-asked
     fetchMissing: async (missing) => {
       calls += 1;
       return missing.map(([lon, lat]) =>
-        lon === -97.428 ?
-        {
+        lon === -97.428 ? {
           lon,
           lat,
           elevation: 443.855,
