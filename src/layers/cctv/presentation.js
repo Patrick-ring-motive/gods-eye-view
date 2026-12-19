@@ -112,8 +112,7 @@ export function createPresentation({
       // legitimately refine the latter to the rendered mesh, so callers must
       // not infer the prior by subtracting mount height from live geometry.
       groundPriorM: Number.isFinite(record.groundPrior?.ellipsoid) ?
-        record.groundPrior.ellipsoid :
-        null,
+        record.groundPrior.ellipsoid : null,
       intrinsics: camera.intrinsics ? {
         ...camera.intrinsics
       } : null,
