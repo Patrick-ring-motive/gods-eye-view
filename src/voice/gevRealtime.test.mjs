@@ -2354,8 +2354,7 @@ test('Pause and Stop preserve independent dedicated and generic Radio ON across 
                 call_id: `${responseId}-on`,
                 name: onRoute === 'dedicated' ? 'control_radio' : 'set_layer_visibility',
                 arguments: onRoute === 'dedicated' ?
-                  '{"action":"enable"}' :
-                  '{"layerId":"radio","enabled":true}',
+                  '{"action":"enable"}' : '{"layerId":"radio","enabled":true}',
               }));
               await phaseStarted;
               await controller.handleRealtimeEvent(event({
@@ -2734,8 +2733,7 @@ test('Realtime Radio route exceptions preserve the authoritative lifecycle summa
         call_id: `exception-${route}-call`,
         name: route === 'dedicated' ? 'control_radio' : 'set_layer_visibility',
         arguments: route === 'dedicated' ?
-          '{"action":"disable"}' :
-          '{"layerId":"radio","enabled":false}',
+          '{"action":"disable"}' : '{"layerId":"radio","enabled":false}',
       }),
     });
 
@@ -3593,17 +3591,15 @@ test('dedicated and generic Radio OFF reservations freeze an in-flight playback 
             markControlStarted();
             await controlGate;
             trace.push(`control:${controlSucceeds}`);
-            return isDedicatedControl ?
-              {
-                ok: controlSucceeds,
-                action: 'control_radio',
-                radioAction,
-              } :
-              {
-                ok: controlSucceeds,
-                action: 'set_layer_visibility',
-                enabled: !controlSucceeds,
-              };
+            return isDedicatedControl ? {
+              ok: controlSucceeds,
+              action: 'control_radio',
+              radioAction,
+            } : {
+              ok: controlSucceeds,
+              action: 'set_layer_visibility',
+              enabled: !controlSucceeds,
+            };
           },
         });
         controller.debugLog = () => {};
@@ -3641,8 +3637,7 @@ test('dedicated and generic Radio OFF reservations freeze an in-flight playback 
           arguments: route.startsWith('dedicated-') ?
             JSON.stringify({
               action: route.replace('dedicated-', '')
-            }) :
-            '{"layerId":"radio","enabled":false}',
+            }) : '{"layerId":"radio","enabled":false}',
         }));
         await controlStarted;
         assert.equal(trace.includes('stopPlayback'), true, trace.join(' → '));
@@ -3898,18 +3893,16 @@ test('a later same-response stop clears an already prepared playback result', as
   };
   const controller = new GevRealtimeController({
     ui,
-    runner: async (_name, args) => args.action === 'select' ?
-      {
-        ok: true,
-        action: 'control_radio',
-        radioAction: 'select',
-        radioPlaybackRequested: true,
-      } :
-      {
-        ok: true,
-        action: 'control_radio',
-        radioAction: 'stop'
-      },
+    runner: async (_name, args) => args.action === 'select' ? {
+      ok: true,
+      action: 'control_radio',
+      radioAction: 'select',
+      radioPlaybackRequested: true,
+    } : {
+      ok: true,
+      action: 'control_radio',
+      radioAction: 'stop'
+    },
   });
   controller.debugLog = () => {};
   controller.sendVisualContextIfUseful = async () => false;
