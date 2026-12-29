@@ -147,8 +147,7 @@ export function layoutLeftPanelRail({
   // user's newest disclosure. Measure and allocate that explicitly opened
   // panel first so an older expanded sibling yields when the corridor cannot
   // usefully present both (for example Map Stack followed by Scenes).
-  const expandedPanels = preferredExpandedPanel ?
-    [
+  const expandedPanels = preferredExpandedPanel ? [
       preferredExpandedPanel,
       ...expandedPanelsInDomOrder.filter(
         (panel) => panel !== preferredExpandedPanel,
@@ -245,8 +244,7 @@ export function layoutLeftPanelRail({
       naturalHeights: naturalExpandedHeights,
       allocatedHeights: allocatedExpandedHeights,
       collapseLaterPanels: shouldFocus && hud.variant === 'tactical',
-    }) :
-    [];
+    }) : [];
   if (autoCollapseIndices.length) {
     for (const index of autoCollapseIndices) {
       const panel = expandedPanels[index];
