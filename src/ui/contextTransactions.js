@@ -160,8 +160,7 @@ export async function _selectContextMode(
         null;
       replacementIntent =
         successorEpoch === null ?
-        null :
-        {
+        null : {
           generation,
           layerId: entryLayerId,
           intentEpoch: successorEpoch,
