@@ -3,9 +3,17 @@ import {
   formatAwarenessDistance,
   AWARENESS_RADIUS_M,
 } from '../../data/militaryAwarenessEngine.js';
-import { AWARENESS_PAGE_SIZE, AWARENESS_PAGE_ROTATE_MS } from './policy.js';
+import {
+  AWARENESS_PAGE_SIZE,
+  AWARENESS_PAGE_ROTATE_MS
+} from './policy.js';
 
-export function createPanel({ state: layerState, services, parts, source }) {
+export function createPanel({
+  state: layerState,
+  services,
+  parts,
+  source
+}) {
   function ensurePanel() {
     if (layerState.panel) return layerState.panel;
     const existing = document.getElementById('military-awareness-panel');
@@ -19,11 +27,17 @@ export function createPanel({ state: layerState, services, parts, source }) {
       if (action) {
         event.preventDefault();
         if (action.dataset.awarenessAction === 'previous')
-          parts.history.navigateHistory(-1, { origin: 'user' });
+          parts.history.navigateHistory(-1, {
+            origin: 'user'
+          });
         if (action.dataset.awarenessAction === 'next')
-          parts.history.navigateHistory(1, { origin: 'user' });
+          parts.history.navigateHistory(1, {
+            origin: 'user'
+          });
         if (action.dataset.awarenessAction === 'focus')
-          parts.focus.focusCurrentSubject({ origin: 'user' });
+          parts.focus.focusCurrentSubject({
+            origin: 'user'
+          });
         return;
       }
       const target = event.target.closest(
@@ -34,8 +48,9 @@ export function createPanel({ state: layerState, services, parts, source }) {
       parts.focus.requestFocus(
         target.dataset.awarenessLayer,
         target.dataset.awarenessId,
-        false,
-        { origin: 'user' },
+        false, {
+          origin: 'user'
+        },
       );
     };
     panel.addEventListener('click', layerState.panelClickListener);
@@ -80,9 +95,9 @@ export function createPanel({ state: layerState, services, parts, source }) {
       Math.ceil(summary.nearest.length / AWARENESS_PAGE_SIZE),
     );
     const pageLabel =
-      pageCount > 1
-        ? ` · ${Math.floor(page / AWARENESS_PAGE_SIZE) + 1}/${pageCount}`
-        : '';
+      pageCount > 1 ?
+      ` · ${Math.floor(page / AWARENESS_PAGE_SIZE) + 1}/${pageCount}` :
+      '';
     const coverage = cohort.coverage ? ` · ${escapeHtml(cohort.coverage)}` : '';
     return `<section class="military-awareness-row ${summary.relationship.toLowerCase()}">
     <div><strong>${escapeHtml(cohort.label)}</strong><b aria-live="polite">${count}${pageLabel}</b></div>
@@ -120,11 +135,15 @@ export function createPanel({ state: layerState, services, parts, source }) {
   ) {
     if (!panel?.contains?.(activeElement)) return null;
     if (activeElement?.matches?.('[data-awareness-focus-continuation]')) {
-      return { key: 'continuation' };
+      return {
+        key: 'continuation'
+      };
     }
     const key = awarenessPanelControlKey(activeElement);
     if (!key) return null;
-    return { key };
+    return {
+      key
+    };
   }
 
   /** Restore the same control, or continue beyond the list when it is no longer rendered. */
@@ -140,13 +159,15 @@ export function createPanel({ state: layerState, services, parts, source }) {
       ),
     ].filter((control) => !control.disabled);
     const retained =
-      snapshot.key === 'continuation'
-        ? continuation
-        : controls.find(
-            (control) => awarenessPanelControlKey(control) === snapshot.key,
-          );
+      snapshot.key === 'continuation' ?
+      continuation :
+      controls.find(
+        (control) => awarenessPanelControlKey(control) === snapshot.key,
+      );
     const target = retained || continuation;
-    target?.focus?.({ preventScroll: true });
+    target?.focus?.({
+      preventScroll: true
+    });
     return target || null;
   }
 
@@ -154,20 +175,23 @@ export function createPanel({ state: layerState, services, parts, source }) {
     return String(value ?? '').replace(
       /[&<>'"]/g,
       (char) =>
-        ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          "'": '&#39;',
-          '"': '&quot;',
-        })[char],
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;',
+      })[char],
     );
   }
 
   function renderResults() {
     if (!layerState.enabled || !layerState.results) return hidePanel();
     const panel = ensurePanel();
-    const { subject, cohorts } = layerState.results;
+    const {
+      subject,
+      cohorts
+    } = layerState.results;
     const markup = `<div class="military-awareness-subject">${escapeHtml(subject.label)} · ${formatAwarenessDistance(AWARENESS_RADIUS_M)} FLIGHT / VESSEL WINDOW</div>
     ${navigationControlsHtml()}
     ${cohorts.map(rowHtml).join('')}
@@ -194,7 +218,7 @@ export function createPanel({ state: layerState, services, parts, source }) {
       layerState.cohortPages.set(
         cohort.id,
         ((Math.floor(current / AWARENESS_PAGE_SIZE) + 1) % pageCount) *
-          AWARENESS_PAGE_SIZE,
+        AWARENESS_PAGE_SIZE,
       );
       changed = true;
     }
