@@ -17,6 +17,9 @@ export function createEarthquakesLayer({
     clearSource: clearOverlaySource,
   },
 } = {}) {
-  return createLayer({ source, overlayHost });
+  return createLayer({
+    source,
+    overlayHost
+  });
 }
 export default createEarthquakesLayer();
